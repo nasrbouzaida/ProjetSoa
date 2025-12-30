@@ -1,0 +1,872 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TP4 - Interface Personnes</title>
+   <style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+    
+    .container {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        width: 100%;
+        max-width: 1200px;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    h1 {
+        color: #2d3748;
+        margin-bottom: 30px;
+        text-align: center;
+        font-size: 2.5em;
+        font-weight: 700;
+        position: relative;
+        padding-bottom: 15px;
+        background: linear-gradient(to right, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    h1:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+        background: linear-gradient(to right, #667eea, #764ba2);
+        border-radius: 2px;
+    }
+    
+    h2 {
+        color: #4a5568;
+        margin: 30px 0 20px 0;
+        font-size: 1.4em;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .section {
+        background: linear-gradient(145deg, #ffffff, #f7fafc);
+        padding: 25px;
+        margin-bottom: 30px;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e2e8f0;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .section:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    }
+    
+    .method {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 15px;
+        border-radius: 25px;
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        min-width: 80px;
+        text-align: center;
+        letter-spacing: 0.5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    
+    .get { 
+        background: linear-gradient(135deg, #10b981, #059669);
+    }
+    .post { 
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    }
+    .put { 
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+    .delete { 
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+        position: relative;
+    }
+    
+    label {
+        display: block;
+        margin-bottom: 8px;
+        color: #4a5568;
+        font-weight: 600;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    input {
+        width: 100%;
+        padding: 14px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        background: white;
+        color: #2d3748;
+    }
+    
+    input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        transform: translateY(-1px);
+    }
+    
+    input::placeholder {
+        color: #a0aec0;
+    }
+    
+    button {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 14px 28px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+        margin-right: 12px;
+        margin-top: 10px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    button:before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: 0.5s;
+    }
+    
+    button:hover:before {
+        left: 100%;
+    }
+    
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+    
+    button:active {
+        transform: translateY(0);
+    }
+    
+    button.delete-btn {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+    }
+    
+    button.delete-btn:hover {
+        box-shadow: 0 6px 20px rgba(239, 68, 68, 0.6);
+    }
+    
+    .person-list {
+        margin-top: 25px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 15px;
+    }
+    
+    .person-item {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        border-left: 5px solid #667eea;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .person-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .person-info {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .person-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 5px;
+    }
+    
+    .person-id {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        width: fit-content;
+        box-shadow: 0 2px 5px rgba(102, 126, 234, 0.3);
+    }
+    
+    .person-name {
+        font-weight: 700;
+        color: #2d3748;
+        font-size: 18px;
+        margin-top: 5px;
+    }
+    
+    .person-age {
+        color: #718096;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .person-age:before {
+        content: '🎂';
+        font-size: 12px;
+    }
+    
+    .action-btn {
+        padding: 8px 16px;
+        font-size: 13px;
+        flex: 1;
+        border-radius: 8px;
+    }
+    
+    .load-btn {
+        background: linear-gradient(135deg, #10b981, #059669);
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        padding: 15px 30px;
+        font-size: 16px;
+        margin-bottom: 20px;
+    }
+    
+    .load-btn:hover {
+        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+    }
+    
+    .status {
+        padding: 16px;
+        border-radius: 10px;
+        margin-top: 20px;
+        display: none;
+        animation: slideIn 0.3s ease;
+        border-left: 5px solid;
+        font-weight: 500;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .success {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: #065f46;
+        border-left-color: #10b981;
+    }
+    
+    .error {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        color: #7f1d1d;
+        border-left-color: #ef4444;
+    }
+    
+    .debug-info {
+        background: linear-gradient(135deg, #f7fafc, #edf2f7);
+        padding: 15px;
+        margin-bottom: 25px;
+        border-radius: 12px;
+        font-size: 13px;
+        color: #4a5568;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: center;
+    }
+    
+    .debug-info strong {
+        color: #2d3748;
+        font-weight: 600;
+    }
+    
+    #apiUrl {
+        color: #667eea;
+        font-family: 'Courier New', monospace;
+        background: rgba(102, 126, 234, 0.1);
+        padding: 3px 8px;
+        border-radius: 4px;
+    }
+    
+    #apiStatus {
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 15px;
+        font-size: 12px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .container {
+            padding: 20px;
+        }
+        
+        h1 {
+            font-size: 2em;
+        }
+        
+        .person-list {
+            grid-template-columns: 1fr;
+        }
+        
+        .section {
+            padding: 20px;
+        }
+        
+        .debug-info {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        button {
+            width: 100%;
+            margin-bottom: 10px;
+            margin-right: 0;
+        }
+    }
+    
+    /* Animation pour le chargement */
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+    
+    .loading {
+        animation: pulse 1.5s infinite;
+    }
+    
+    /* Style pour les icônes */
+    button:before {
+        content: '';
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        background-size: contain;
+        background-repeat: no-repeat;
+    }
+    
+    .load-btn:before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 2a10 10 0 1 0 10 10h-2a8 8 0 1 1-8-8V2z'/%3E%3C/svg%3E");
+    }
+</style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Gestion des Personnes - TP4 JAX-RS</h1>
+        
+        <div class="debug-info">
+            <strong>API URL:</strong> <span id="apiUrl"></span> |
+            <strong>Statut:</strong> <span id="apiStatus">Non testé</span>
+        </div>
+        
+        <!-- Section 1: Liste des personnes -->
+        <div class="section">
+            <h2><span class="method get">GET</span> Liste des personnes</h2>
+            <button class="load-btn" onclick="loadPersons()">
+                🔄 Charger toutes les personnes
+            </button>
+            
+            <div id="personList" class="person-list">
+                <!-- La liste sera chargée ici -->
+            </div>
+        </div>
+        
+        <!-- Section 2: Ajouter une personne -->
+        <div class="section">
+            <h2><span class="method post">POST</span> Ajouter une personne</h2>
+            <div class="form-group">
+                <label for="addName">Nom:</label>
+                <input type="text" id="addName" placeholder="Entrez le nom">
+            </div>
+            <div class="form-group">
+                <label for="addAge">Âge:</label>
+                <input type="number" id="addAge" placeholder="Entrez l'âge">
+            </div>
+            <button onclick="addPerson()">➕ Ajouter</button>
+        </div>
+        
+        <!-- Section 3: Rechercher par ID -->
+        <div class="section">
+            <h2><span class="method get">GET</span> Rechercher par ID</h2>
+            <div class="form-group">
+                <label for="searchId">ID de la personne:</label>
+                <input type="number" id="searchId" placeholder="Entrez l'ID">
+            </div>
+            <button onclick="getPersonById()">🔍 Rechercher</button>
+            
+            <div id="searchResult" class="person-item" style="display:none; margin-top:15px;">
+                <div class="person-info">
+                    <span class="person-id" id="resultId"></span>
+                    <span class="person-name" id="resultName"></span>
+                    <span class="person-age" id="resultAge"></span>
+                </div>
+                <div class="person-actions">
+                    <button class="action-btn" onclick="editPerson()">✏️ Modifier</button>
+                    <button class="action-btn delete-btn" onclick="deleteSearchResult()">🗑️ Supprimer</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section 4: Modifier une personne -->
+        <div class="section">
+            <h2><span class="method put">PUT</span> Modifier une personne</h2>
+            <div class="form-group">
+                <label for="editId">ID:</label>
+                <input type="number" id="editId" placeholder="ID à modifier">
+            </div>
+            <div class="form-group">
+                <label for="editName">Nouveau nom:</label>
+                    <input type="text" id="editName" placeholder="Nouveau nom">
+            </div>
+            <div class="form-group">
+                <label for="editAge">Nouvel âge:</label>
+                <input type="number" id="editAge" placeholder="Nouvel âge">
+            </div>
+            <button onclick="updatePerson()">💾 Mettre à jour</button>
+        </div>
+        
+        <!-- Section 5: Supprimer une personne -->
+        <div class="section">
+            <h2><span class="method delete">DELETE</span> Supprimer une personne</h2>
+            <div class="form-group">
+                <label for="deleteId">ID à supprimer:</label>
+                <input type="number" id="deleteId" placeholder="Entrez l'ID">
+            </div>
+            <button class="delete-btn" onclick="confirmDelete()">🗑️ Supprimer</button>
+        </div>
+        
+        <!-- Messages de statut -->
+        <div id="statusMessage" class="status"></div>
+    </div>
+
+    <script>
+        // CORRECTION IMPORTANTE : URL de l'API
+        const API_URL = 'http://localhost:8080/ProjetSOA/api/persons';
+        
+        // Afficher l'URL de l'API
+        document.getElementById('apiUrl').textContent = API_URL;
+        
+        // Fonction pour échapper les caractères HTML
+        function escapeHtml(text) {
+            if (!text) return '';
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.toString().replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+        
+        // Afficher un message de statut
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = 'status ' + type;
+            statusDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Tester la connexion à l'API
+        async function testAPI() {
+            try {
+                const response = await fetch(API_URL);
+                if (response.ok) {
+                    document.getElementById('apiStatus').textContent = 'Connecté';
+                    document.getElementById('apiStatus').style.color = 'green';
+                    return true;
+                } else {
+                    document.getElementById('apiStatus').textContent = 'Erreur ' + response.status;
+                    document.getElementById('apiStatus').style.color = 'red';
+                    return false;
+                }
+            } catch (error) {
+                document.getElementById('apiStatus').textContent = 'Erreur de connexion';
+                document.getElementById('apiStatus').style.color = 'red';
+                return false;
+            }
+        }
+        
+        // 1. Charger toutes les personnes
+        async function loadPersons() {
+            try {
+                const response = await fetch(API_URL);
+                
+                if (!response.ok) {
+                    throw new Error('Erreur HTTP ' + response.status);
+                }
+                
+                const persons = await response.json();
+                console.log('Données reçues:', persons);
+                
+                const listDiv = document.getElementById('personList');
+                listDiv.innerHTML = '';
+                
+                if (!persons || persons.length === 0) {
+                    listDiv.innerHTML = '<div class="person-item">Aucune personne trouvée</div>';
+                    showStatus('Base de données vide', 'success');
+                    return;
+                }
+                
+                // Gérer différents formats de données
+                let personsArray = persons;
+                if (!Array.isArray(persons)) {
+                    for (const key in persons) {
+                        if (Array.isArray(persons[key])) {
+                            personsArray = persons[key];
+                            break;
+                        }
+                    }
+                }
+                
+                // Créer les éléments person par person
+                personsArray.forEach(person => {
+                    const id = person.id || person.ID || person.personId || 0;
+                    const name = person.name || person.nom || person.personName || 'Sans nom';
+                    const age = person.age || person.ageValue || person.personAge || 0;
+                    
+                    // Créer l'élément principal
+                    const personDiv = document.createElement('div');
+                    personDiv.className = 'person-item';
+                    
+                    // Créer la div d'information
+                    const infoDiv = document.createElement('div');
+                    infoDiv.className = 'person-info';
+                    
+                    const idSpan = document.createElement('span');
+                    idSpan.className = 'person-id';
+                    idSpan.textContent = 'ID: ' + id;
+                    
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'person-name';
+                    nameSpan.textContent = name;
+                    
+                    const ageSpan = document.createElement('span');
+                    ageSpan.className = 'person-age';
+                    ageSpan.textContent = age + ' ans';
+                    
+                    infoDiv.appendChild(idSpan);
+                    infoDiv.appendChild(nameSpan);
+                    infoDiv.appendChild(ageSpan);
+                    
+                    // Créer la div d'actions
+                    const actionsDiv = document.createElement('div');
+                    actionsDiv.className = 'person-actions';
+                    
+                    // Bouton Modifier
+                    const modifyBtn = document.createElement('button');
+                    modifyBtn.className = 'action-btn';
+                    modifyBtn.textContent = 'Modifier';
+                    modifyBtn.onclick = function() {
+                        fillEditForm(id, name, age);
+                    };
+                    
+                    // Bouton Supprimer
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'action-btn delete-btn';
+                    deleteBtn.textContent = 'Supprimer';
+                    deleteBtn.onclick = function() {
+                        deletePersonById(id);
+                    };
+                    
+                    actionsDiv.appendChild(modifyBtn);
+                    actionsDiv.appendChild(deleteBtn);
+                    
+                    // Assembler tout
+                    personDiv.appendChild(infoDiv);
+                    personDiv.appendChild(actionsDiv);
+                    
+                    listDiv.appendChild(personDiv);
+                });
+                
+                showStatus('✅ ' + personsArray.length + ' personne(s) chargée(s)', 'success');
+            } catch (error) {
+                console.error('Erreur:', error);
+                showStatus('❌ Erreur lors du chargement: ' + error.message, 'error');
+            }
+        }
+        
+        // 2. Ajouter une personne
+        async function addPerson() {
+            const name = document.getElementById('addName').value.trim();
+            const age = document.getElementById('addAge').value;
+            
+            if (!name || !age) {
+                showStatus('⚠️ Veuillez remplir tous les champs', 'error');
+                return;
+            }
+            
+            const person = { 
+                name: name, 
+                age: parseInt(age) 
+            };
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(person)
+                });
+                
+                console.log('Réponse POST:', response.status);
+                
+                if (response.ok || response.status === 201) {
+                    showStatus('✅ Personne ajoutée avec succès', 'success');
+                    document.getElementById('addName').value = '';
+                    document.getElementById('addAge').value = '';
+                    loadPersons();
+                } else {
+                    const errorText = await response.text();
+                    showStatus('❌ Erreur lors de l\'ajout: ' + response.status + ' - ' + errorText, 'error');
+                }
+            } catch (error) {
+                showStatus('❌ Erreur réseau: ' + error.message, 'error');
+            }
+        }
+        
+        // 3. Rechercher une personne par ID
+        async function getPersonById() {
+            const id = document.getElementById('searchId').value.trim();
+            
+            if (!id) {
+                showStatus('⚠️ Veuillez entrer un ID', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_URL + '/' + id);
+                
+                if (response.ok) {
+                    const person = await response.json();
+                    console.log('Personne trouvée:', person);
+                    
+                    const personId = person.id || person.ID || person.personId;
+                    const personName = person.name || person.nom || person.personName || 'Sans nom';
+                    const personAge = person.age || person.ageValue || person.personAge || 0;
+                    
+                    document.getElementById('resultId').textContent = 'ID: ' + personId;
+                    document.getElementById('resultName').textContent = personName;
+                    document.getElementById('resultAge').textContent = personAge + ' ans';
+                    document.getElementById('searchResult').style.display = 'flex';
+                    
+                    document.getElementById('editId').value = personId;
+                    document.getElementById('editName').value = personName;
+                    document.getElementById('editAge').value = personAge;
+                    
+                    showStatus('✅ Personne trouvée', 'success');
+                } else if (response.status === 404) {
+                    showStatus('❌ Personne non trouvée avec l\'ID ' + id, 'error');
+                    document.getElementById('searchResult').style.display = 'none';
+                } else {
+                    const errorText = await response.text();
+                    showStatus('❌ Erreur serveur: ' + response.status + ' - ' + errorText, 'error');
+                }
+            } catch (error) {
+                showStatus('❌ Erreur: ' + error.message, 'error');
+            }
+        }
+        
+        // Remplir le formulaire d'édition
+        function fillEditForm(id, name, age) {
+            document.getElementById('editId').value = id;
+            document.getElementById('editName').value = name;
+            document.getElementById('editAge').value = age;
+            document.getElementById('searchId').value = id;
+            getPersonById();
+        }
+        
+        // 4. Modifier une personne
+        async function updatePerson() {
+            const id = document.getElementById('editId').value;
+            const name = document.getElementById('editName').value.trim();
+            const age = document.getElementById('editAge').value;
+            
+            if (!id || !name || !age) {
+                showStatus('⚠️ Veuillez remplir tous les champs', 'error');
+                return;
+            }
+            
+            const person = { 
+                id: parseInt(id),
+                name: name,
+                age: parseInt(age)
+            };
+            
+            console.log('Envoi de modification:', person);
+            
+            try {
+                const response = await fetch(API_URL + '/' + id, {
+                    method: 'PUT',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(person)
+                });
+                
+                console.log('Réponse PUT:', response.status);
+                
+                if (response.ok) {
+                    showStatus('✅ Personne modifiée avec succès', 'success');
+                    loadPersons();
+                    
+                    const currentSearchId = document.getElementById('searchId').value;
+                    if (currentSearchId === id) {
+                        getPersonById();
+                    }
+                } else {
+                    const errorText = await response.text();
+                    console.error('Erreur détaillée:', errorText);
+                    showStatus('❌ Erreur lors de la modification: ' + response.status + ' - ' + errorText, 'error');
+                }
+            } catch (error) {
+                console.error('Erreur complète:', error);
+                showStatus('❌ Erreur: ' + error.message, 'error');
+            }
+        }
+        
+        // 5. Supprimer une personne
+        async function confirmDelete() {
+            const id = document.getElementById('deleteId').value.trim();
+            
+            if (!id) {
+                showStatus('⚠️ Veuillez entrer un ID', 'error');
+                return;
+            }
+            
+            if (confirm('Voulez-vous vraiment supprimer la personne avec l\'ID ' + id + ' ?')) {
+                await deletePersonById(id);
+                document.getElementById('deleteId').value = '';
+            }
+        }
+        
+        // Supprimer par ID
+        async function deletePersonById(id) {
+            if (!confirm('Voulez-vous vraiment supprimer la personne ID ' + id + ' ?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_URL + '/' + id, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                console.log('Réponse DELETE:', response.status);
+                
+                if (response.ok) {
+                    showStatus('✅ Personne supprimée avec succès', 'success');
+                    
+                    const resultId = document.getElementById('resultId').textContent.replace('ID: ', '');
+                    if (resultId === id.toString()) {
+                        document.getElementById('searchResult').style.display = 'none';
+                    }
+                    
+                    loadPersons();
+                } else {
+                    const errorText = await response.text();
+                    showStatus('❌ Erreur lors de la suppression: ' + response.status + ' - ' + errorText, 'error');
+                }
+            } catch (error) {
+                showStatus('❌ Erreur: ' + error.message, 'error');
+            }
+        }
+        
+        // Supprimer le résultat de recherche
+        async function deleteSearchResult() {
+            const id = document.getElementById('resultId').textContent.replace('ID: ', '');
+            await deletePersonById(id);
+            document.getElementById('searchResult').style.display = 'none';
+        }
+        
+        // Fonction pour modifier depuis le résultat de recherche
+        function editPerson() {
+            const id = document.getElementById('resultId').textContent.replace('ID: ', '');
+            const name = document.getElementById('resultName').textContent;
+            const age = document.getElementById('resultAge').textContent.replace(' ans', '');
+            
+            fillEditForm(id, name, age);
+        }
+        
+        // Initialisation
+        window.addEventListener('load', async function() {
+            console.log('Initialisation...');
+            const connected = await testAPI();
+            if (connected) {
+                loadPersons();
+            } else {
+                showStatus('❌ Impossible de se connecter à l\'API. Vérifiez que le serveur est démarré.', 'error');
+            }
+        });
+    </script>
+</body>
+</html>
